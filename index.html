@@ -7,7 +7,24 @@
 </head>
 <body style="text-align:center;padding:20px;font-family:Arial">
 <h1>OneTap AI - Có VND</h1>
-<p>0.01 Pi = 12,500 VND | 0.005 USD</p>
-<button onclick="Pi.authenticate(['username','payments'],()=>{}).then(()=>Pi.createPayment({amount:0.01,memo:'OneTap VND'},{onReadyForServerCompletion:(i,t)=>alert('Thanh cong! 12,500 VND Tx:'+t)}))" style="padding:20px;background:#6f42c1;color:#fff;border:none;border-radius:15px;font-size:20px">ONE TAP - VND</button>
+<p>0.01 Pi = 12,500 VND | 0.005 USD</p
+<button id="payBtn" style="background:#7c4dff;color:#fff;border:none;padding:18px 30px;font-size:20px;font-weight:bold;border-radius:15px">ONE TAP - VND</button>
+<p id="status"></p>
+<script>
+const Pi = window.Pi;
+document.getElementById('payBtn').onclick = async function(){
+  document.getElementById('status').innerText = "Dang ket noi Pi...";
+  try{
+    await Pi.authenticate(['payments','username'], function(){});
+    document.getElementById('status').innerText = "Dang tao thanh toan...";
+    await Pi.createPayment({ amount: 0.01, memo: "OneTap AI - VND", metadata: { type: "onetap-vnd" } }, {
+      onReadyForServerApproval: function(id){ console.log(id); },
+      onReadyForServerCompletion: function(id, txid){ document.getElementById('status').innerText = "THANH CONG! TX: " + txid; },
+      onCancel: function(){ document.getElementById('status').innerText = "Ban da huy"; },
+      onError: function(e){ document.getElementById('status').innerText = "Loi: " + e.message; }
+    });
+  }catch(e){ document.getElementById('status').innerText = "Loi: " + e.message; }
+};
+</script>
 </body>
-</html
+</html>                                   
